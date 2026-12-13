@@ -1,7 +1,5 @@
-# Yomilearn Showcase
+# ShadowBot (SH4D0W)
 
-A YOMI Hustle bot that learns by playing itself. Each generation's section shows its games filmed in the real game.
+A self-learning AI opponent for *Your Only Move Is HUSTLE*. [Watch the latest match](https://jesusvelaz.github.io/yomilearn-showcase/), browse replays by fighter and see how each generation performed.
 
-Live page: https://jesusvelaz.github.io/yomilearn-showcase/
-
-This repo holds only the built page and its videos. It is generated, so edit the source rather than these files.
+This repository contains the generated site, recordings, artwork and fonts. Make changes in the showcase generator before rebuilding. Font licenses are included in the assets directory.
