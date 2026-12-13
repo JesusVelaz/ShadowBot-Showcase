@@ -145,9 +145,15 @@
   @font-face{font-family:Space;src:url("assets/space-grotesk-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
   @font-face{font-family:Plex;src:url("assets/ibm-plex-mono-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
   /* The site scales with its container. Limit that scale on wide, short displays. */
-  .shell{container-type:inline-size;max-width:clamp(1000px,125svh,1160px);margin:auto;--gold:#ffdb82;--pink:#ff6675;--fog:#d3ced0;--rule:#373032}
+  #app{container-type:inline-size}
+  /* Resolve the side space against the page before the shell becomes the sizing container. */
+  @property --wing{syntax:"<length>";inherits:true;initial-value:0px}
+  .shell{--limit:clamp(1000px,125svh,1160px);--wing:max(0px,(100cqw - var(--limit)) / 2);
+    container-type:inline-size;max-width:var(--limit);margin:auto;--gold:#ffdb82;--pink:#ff6675;--fog:#d3ced0;--rule:#373032}
   .topbar,#panel-overview{--pad:5cqw;--micro:clamp(10px,1.06cqw,16px);font:500 max(13px,1.38cqw)/1.5 var(--sans)}
-  .topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;height:clamp(60px,6.6cqw,88px);padding:0 var(--pad);background:#080809;border-bottom:1px solid #332526}
+  .topbar,#panel-overview>section,.foot{margin-inline:calc(-1 * var(--wing))}
+  .topbar{position:sticky;top:0;z-index:6;height:clamp(60px,6.6cqw,88px);background:#080809;border-bottom:1px solid #332526}
+  .navInner{display:flex;align-items:center;justify-content:space-between;width:100%;height:100%;padding-inline:clamp(20px,4vw,72px)}
   .brand,.nav,.modlink,.row,.watch,.tag,.key,.sub,.link{display:flex;align-items:center}
   .brand,.nav a,.link{color:inherit;text-decoration:none}
   .brand{gap:max(6px,.75cqw);min-height:44px;font:400 max(24px,3.15cqw)/.9 Jersey,Impact,sans-serif;color:white}
@@ -164,22 +170,34 @@
   .main.home{padding:0;gap:0}
   .home .top{display:none}
   .top h1,#panel-overview :is(h2,h3),.fighter strong{font:400 max(34px,4.9cqw)/.92 Jersey,Impact,sans-serif;text-transform:uppercase;letter-spacing:0}
-  #panel-overview{gap:0;overflow:clip}
+  #panel-overview{gap:0}
   .row{justify-content:space-between}
   #panel-overview section,.rc,.frow{scroll-margin-top:clamp(64px,7cqw,96px)}
   /* Gold Moon stage. The opening state comes from the same recording as the player. */
   .hero{
-    --edge:3.25cqw;position:relative;isolation:isolate;overflow:hidden;background:#080306;
+    --edge:calc(var(--wing) + 3.25cqw);position:relative;isolation:isolate;overflow:hidden;background:#080306;
     display:flex;flex-direction:column;justify-content:space-between;
     --stage:clamp(42cqw,60svh,51cqw);
     min-height:var(--stage);padding:1.75cqw var(--edge) 2.8cqw
   }
   /* Scale the scene with the stage to keep the moon below the health bars. */
   .hero .back{
-    position:absolute;z-index:-2;top:6cqw;right:calc((42cqw - var(--stage)) * .75);
+    position:absolute;z-index:-2;top:6cqw;right:calc(var(--wing) + (42cqw - var(--stage)) * .75);
     width:calc(var(--stage) * 2.63);max-width:none;height:auto;image-rendering:pixelated;
-    mask-image:linear-gradient(transparent,#000 17%,#000 57%,transparent 90%)
+    mask-image:linear-gradient(transparent,#000 17%,#000 57%,transparent 90%),
+      linear-gradient(90deg,transparent,#000 min(10%,var(--wing)),#000 calc(100% - min(8%,var(--wing))),transparent);
+    mask-composite:intersect
   }
+  /* Fade the lower city lights into the extra space beside the stage. */
+  .skyline{position:absolute;inset:0;z-index:-3;pointer-events:none;overflow:hidden}
+  .skyline::before,.skyline::after{
+    content:"";position:absolute;bottom:0;width:min(34cqw,calc(var(--wing) * 1.6));height:16cqw;
+    background:url("assets/gold-moon.png") right 0 bottom -6.6cqw / 126cqw auto no-repeat;
+    mask-image:linear-gradient(transparent,#000 78%),linear-gradient(90deg,#000 20%,transparent 100%);
+    mask-composite:intersect;opacity:.54;image-rendering:pixelated
+  }
+  .skyline::before{left:0}
+  .skyline::after{right:0;transform:scaleX(-1);height:13cqw;background-size:115cqw auto}
   .hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:1.7cqw;color:#fff8e6}
   .hudSide{--team:var(--acc);display:flex;align-items:flex-start;gap:1.55cqw;min-width:0}
   .hudSide.rival{--team:var(--pink);flex-direction:row-reverse;text-align:right}
@@ -200,7 +218,7 @@
   .heroTitle{display:flex;align-items:flex-end;justify-content:space-between;gap:3cqw;margin-top:auto}
   .hero h1{font:400 19.3cqw/.66 Jersey,Impact,sans-serif;letter-spacing:-.012em;margin:0 0 0 -.02em;color:#fff8e6;filter:drop-shadow(.52cqw .54cqw #a10c20)}
   .heroCopy{width:32cqw;color:#fff8ef;text-shadow:0 1px 4px #000,0 0 10px #100408}
-  .heroTitle::before{content:"";position:absolute;right:0;bottom:0;width:47%;height:42%;z-index:-1;
+  .heroTitle::before{content:"";position:absolute;right:var(--wing);bottom:0;width:47cqw;height:42%;z-index:-1;
     background:radial-gradient(ellipse at 64% 52%,#070306d9 18%,#07030699 52%,transparent 75%);pointer-events:none}
   .heroCopy p{font-size:clamp(14px,1.55cqw,23px);line-height:1.4;text-wrap:pretty;margin-bottom:1.45cqw}
   .hero .watch{font-size:clamp(23px,2.7cqw,40px);padding:.47em .75em;gap:.5em;text-transform:none;white-space:nowrap}
@@ -237,7 +255,7 @@
   .link::after{content:"→";line-height:1;flex:none}
   #toTop::after{content:"↑"}
   .link:hover{color:white;text-decoration:underline}
-  .more,#progress,#play{padding:3.9cqw var(--pad);border-top:1px solid var(--rule)}
+  .more,#progress,#play{padding:3.9cqw calc(var(--wing) + var(--pad));border-top:1px solid var(--rule)}
   #progress{background:linear-gradient(140deg,#161314,#100e10)}
   .tag,.mono,.key time{font:600 var(--micro)/1.35 Plex,monospace;letter-spacing:.08em;text-transform:uppercase}
   .tag{color:var(--gold);gap:.9em}
@@ -256,8 +274,9 @@
   .hero.replaying::before,.hero.replaying::after{visibility:hidden}
   .theater{position:absolute;inset:9.5cqw 0 0;display:flex;flex-direction:column;isolation:isolate;opacity:0;visibility:hidden}
   .hero.replaying .theater{opacity:1;visibility:visible}
-  .hero.replaying :is(.back,.heroTitle){opacity:0}
+  .hero.replaying :is(.back,.heroTitle,.skyline){opacity:0}
   @media(prefers-reduced-motion:no-preference){
+    .skyline{transition:opacity .42s ease}
     .hero .back{transform-origin:69% 50%;transition:transform .48s ease,opacity .42s ease}
     .hero.replaying .back{transform:scale(1.025)}
     .heroTitle{transition:opacity .26s ease .12s}
@@ -432,7 +451,7 @@
   .fdetail{overflow-wrap:anywhere}
   .history .frow[aria-expanded=true]{background:var(--raise)}
   /* Site directory and credits */
-  .foot{background:#09090b;border-top:1px solid var(--rule);padding:clamp(26px,3cqw,44px) 5cqw clamp(20px,2cqw,30px);color:var(--mut);font:500 clamp(13px,1.13cqw,16px)/1.55 var(--sans)}
+  .foot{background:#09090b;border-top:1px solid var(--rule);padding:clamp(26px,3cqw,44px) calc(var(--wing) + 5cqw) clamp(20px,2cqw,30px);color:var(--mut);font:500 clamp(13px,1.13cqw,16px)/1.55 var(--sans)}
   .directory{display:grid;grid-template-columns:1.9fr repeat(3,1fr);gap:2cqw;padding-bottom:clamp(20px,2.1cqw,32px);border-bottom:1px solid var(--rule)}
   .foot .brand{width:fit-content;gap:9px;font-size:clamp(30px,2.65cqw,39px);min-height:1em}
   .foot .logo{width:1em}
@@ -475,7 +494,7 @@
   /* Fighter portraits and page banners */
   .shell{--micro:clamp(10px,1cqw,14px)}
   .main:not(.home){padding-top:0}
-  .top,#spotlight{isolation:isolate;position:relative;overflow:hidden;margin-inline:-5cqw;padding:4cqw 5cqw;background:linear-gradient(105deg,#110e11 25%,#37121c);border-bottom:1px solid #583239}
+  .top,#spotlight{isolation:isolate;position:relative;overflow:hidden;margin-inline:calc(-5cqw - var(--wing));padding:4cqw calc(5cqw + var(--wing));background:linear-gradient(105deg,#110e11 25%,#37121c);border-bottom:1px solid #583239}
   .top{gap:10px;min-height:19cqw;align-content:center}
   .top p{max-width:min(55cqw,56ch);text-wrap:pretty}
   .faceoff,.duelist,.duelist>span{position:absolute;inset:0;display:block;pointer-events:none}
@@ -504,6 +523,12 @@
   #panel-replay{gap:clamp(14px,2cqw,28px)}
   #spotlight{background:radial-gradient(ellipse at 78% 80%,#71172a,transparent 65%),#0e0b0f;padding-block:3.6cqw;display:grid;justify-items:start}
   #spotlight .faceoff{opacity:.86;width:57%}
+  @container(min-width:1000px){
+    .top .faceoff,#spotlight .faceoff{
+      width:64cqw;right:calc(var(--wing) - 5cqw);
+      mask-image:linear-gradient(90deg,transparent,#000 38%,#000 80%,transparent)
+    }
+  }
   #spotlight .tag{color:var(--gold)}
   #spotCopy h1{font:400 6.55cqw/.94 Jersey,Impact,sans-serif;letter-spacing:0;text-transform:uppercase;margin:1.45cqw 0 .75cqw}
   #spotCopy h1 i,.cardTitle i{color:var(--pink);font:inherit;font-size:.72em}
@@ -664,10 +689,70 @@
       .faq details[open]::details-content{block-size:auto}
     }
   }
+  /* Health-bar navigation. Load after the existing styles.
+     Links use the rival health bar's slant: red fills on hover, gold marks the current page. */
+  .topbar{
+    --navGold:#ffdb82;--navRed:#cf122e;--navInk:#16070a;
+    background:#080809;border-bottom:1px solid #4d1a22
+  }
+  .topbar .nav a{
+    position:relative;isolation:isolate;display:flex;align-items:center;
+    color:#f6f4ef;font:400 22px/1 Jersey,Impact,sans-serif;white-space:nowrap
+  }
+  .topbar .nav a::before{
+    content:"";position:absolute;z-index:-1;inset:0 4px;
+    border:2px solid transparent;transform:skewX(-12deg);
+    background:linear-gradient(var(--navRed),var(--navRed)) 0 0/0 100% no-repeat border-box
+  }
+  .topbar .nav .modlink{gap:.45em;border:0}
+  .topbar .nav .modlink::before{border-color:#8f7148}
+  .topbar .nav .modlink svg{flex:none;width:24px;color:var(--navGold)}
+
+  @media(hover:hover){
+    .topbar .nav a:hover{color:#fff}
+    .topbar .nav a:hover::before{background-size:100% 100%;border-color:#ff5a6c}
+    .topbar .nav a:hover svg{color:currentColor}
+  }
+  .topbar .nav a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+  .topbar .nav a:active::before{background-size:100% 100%;border-color:#fff}
+
+  .topbar .nav a[aria-current]{color:var(--navInk)}
+  .topbar .nav a[aria-current]::before{
+    background:var(--navGold);border-color:#fff4d2
+  }
+  .topbar .nav a[aria-current] svg{color:currentColor}
+
+  /* Desktop and tablet. The 670px limit matches the existing menu breakpoint. */
+  @container not (max-width:670px){
+    .topbar .nav{gap:clamp(4px,.9cqw,12px)}
+    .topbar .nav a{min-height:44px;padding:0 clamp(14px,1.65cqw,20px);font-size:clamp(21px,2.05cqw,25px)}
+    .topbar .nav a::before{inset-block:4px}
+    .topbar .nav .modlink{margin-left:clamp(4px,.9cqw,12px)}
+  }
+
+  /* Phone menu: the same bars in the existing two-column panel. */
+  @container(max-width:670px){
+    .topbar .nav{padding:16px clamp(20px,4vw,72px) 20px;background:#110c0e;border-bottom:1px solid #4d1a22}
+    .topbar .nav.open{gap:10px 16px}
+    .topbar .nav a{justify-content:center;min-height:48px;padding:0 10px;border:0;font-size:23px}
+    .topbar .nav a::before{border-color:#49333a;transform:skewX(-8deg)}
+    .topbar .nav .modlink::before{border-color:#8f7148}
+    .topbar .menu{gap:10px;font:400 23px/1 Jersey,Impact,sans-serif;color:#f6f4ef}
+    .topbar .menu[aria-expanded="true"]{color:var(--navGold)}
+  }
+
+  @media(prefers-reduced-motion:no-preference){
+    .topbar .nav a{transition:none}
+    .topbar .nav a::before{transition:background-size .16s steps(6)}
+    .topbar .nav a:active{transform:translateY(2px)}
+  }
+  @media(forced-colors:active){
+    .topbar .nav a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+  }
 </style>
 
 <div id="app"></div>
 
-<script src="assets/showcase.js?v=efc4106a8152"></script>
+<script src="assets/showcase.js?v=4999c7af2da2"></script>
 
 </html>

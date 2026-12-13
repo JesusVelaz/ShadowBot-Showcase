@@ -286,15 +286,16 @@ const brand = id => `<a class="brand" href="#overview" aria-label="ShadowBot hom
   <span>SH4<em>D0W</em></span>
 </a>`;
 $("#app").appendChild(node(`<div class="shell">
-<header class="topbar">${brand("header")}
+<header class="topbar"><div class="navInner">${brand("header")}
 <button class="menu" aria-controls="navigation" aria-expanded="false">Menu <svg class="ico" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2"><path d="M0 4h20M0 10h20M0 16h20"/></svg></button>
 <nav class="nav" id="navigation" aria-label="Main"><a href="#replay" class="allReplays">Replays</a><a href="#generations">Progress</a><a href="#how">How it works</a><a class="modlink" href="#play"><svg viewBox="0 0 24 17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 2h14l2 3 2 8-2 2h-2l-4-4H9l-4 4H3l-2-2 2-8zM5 7h6M8 4v6M14 8h2M17 6h2"/></svg>Mod info</a></nav>
-</header>
+</div></header>
 <main class="main">
   <header class="top"><h1 id="ptitle"></h1><p id="psub"></p></header>
   <div id="panels">
     <div id="panel-overview" data-panel="overview" class="panel">
       <section id="showcase" class="hero" aria-label="Meet ShadowBot">
+        <div class="skyline" aria-hidden="true"></div>
         <img class="back" src="assets/gold-moon.png" alt="Two fighters above the city under a gold moon" fetchpriority="high">
         ${matchHud(featured)}
         <div class="heroTitle">
