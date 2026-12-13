@@ -144,7 +144,8 @@
   @font-face{font-family:Space;src:url("assets/space-grotesk-latin-500-normal.woff2") format("woff2");font-weight:500;font-display:swap}
   @font-face{font-family:Space;src:url("assets/space-grotesk-latin-700-normal.woff2") format("woff2");font-weight:700;font-display:swap}
   @font-face{font-family:Plex;src:url("assets/ibm-plex-mono-latin-600-normal.woff2") format("woff2");font-weight:600;font-display:swap}
-  .shell{container-type:inline-size;max-width:1480px;margin:auto;--gold:#ffdb82;--pink:#ff6675;--fog:#d3ced0;--rule:#373032}
+  /* The site scales with its container. Limit that scale on wide, short displays. */
+  .shell{container-type:inline-size;max-width:clamp(1000px,125svh,1160px);margin:auto;--gold:#ffdb82;--pink:#ff6675;--fog:#d3ced0;--rule:#373032}
   .topbar,#panel-overview{--pad:5cqw;--micro:clamp(10px,1.06cqw,16px);font:500 max(13px,1.38cqw)/1.5 var(--sans)}
   .topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;height:clamp(60px,6.6cqw,88px);padding:0 var(--pad);background:#080809;border-bottom:1px solid #332526}
   .brand,.nav,.modlink,.row,.watch,.tag,.key,.sub,.link{display:flex;align-items:center}
@@ -170,10 +171,13 @@
   .hero{
     --edge:3.25cqw;position:relative;isolation:isolate;overflow:hidden;background:#080306;
     display:flex;flex-direction:column;justify-content:space-between;
-    min-height:51cqw;padding:1.75cqw var(--edge) 2.8cqw
+    --stage:clamp(42cqw,60svh,51cqw);
+    min-height:var(--stage);padding:1.75cqw var(--edge) 2.8cqw
   }
+  /* Scale the scene with the stage to keep the moon below the health bars. */
   .hero .back{
-    position:absolute;z-index:-2;top:6.5cqw;left:-27.2%;width:134%;max-width:none;height:auto;image-rendering:pixelated;
+    position:absolute;z-index:-2;top:6cqw;right:calc((42cqw - var(--stage)) * .75);
+    width:calc(var(--stage) * 2.63);max-width:none;height:auto;image-rendering:pixelated;
     mask-image:linear-gradient(transparent,#000 17%,#000 57%,transparent 90%)
   }
   .hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:1.7cqw;color:#fff8e6}
@@ -201,8 +205,8 @@
   .heroCopy p{font-size:clamp(14px,1.55cqw,23px);line-height:1.4;text-wrap:pretty;margin-bottom:1.45cqw}
   .hero .watch{font-size:clamp(23px,2.7cqw,40px);padding:.47em .75em;gap:.5em;text-transform:none;white-space:nowrap}
   @container(max-width:960px){
-    .hero{min-height:58cqw}
-    .hero .back{top:9cqw;width:145%;left:-36%}
+    .hero{--stage:clamp(46cqw,60svh,58cqw)}
+    .hero .back{top:8cqw;right:calc((46cqw - var(--stage)) * .75);width:calc(var(--stage) * 2.5)}
     .hero h1{font-size:18cqw}
     .heroCopy{width:37cqw}
     .hudLabel .owner{display:none}
@@ -211,7 +215,7 @@
   }
   @container(max-width:700px){
     .hero{--edge:5cqw;padding-block:18px 7cqw;gap:46cqw}
-    .hero .back{top:65px;width:181%;left:-83%;mask-image:linear-gradient(transparent,#000 19%,#000 60%,transparent 100%)}
+    .hero .back{top:65px;width:181%;right:auto;left:-83%;mask-image:linear-gradient(transparent,#000 19%,#000 60%,transparent 100%)}
     .hud{gap:3cqw}
     .hudFace{display:none}
     .hudTurn{min-width:15.5cqw;font-size:clamp(10px,2.5cqw,14px);line-height:1.25}
