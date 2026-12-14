@@ -198,8 +198,8 @@ html.subpage{scroll-snap-type:none;scrollbar-color:#886175 #110c15;scrollbar-gut
 .wrap{margin:0 var(--g);padding:clamp(28px,3vw,60px) 0 max(68px,6vw)}
 .wrap section{animation:enterPage .32s ease-out}
 @keyframes enterPage{from{translate:0 7px;opacity:.86}}
-#filters,#roster,#choices,.results,.plotHead,#arrows,.score>div,#scorecard,#scorecard span{display:flex;align-items:center}
-#filters,.plotHead,.results{justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+#filters,#roster,#choices,.results,.score>div,#scorecard,#scorecard span{display:flex;align-items:center}
+#filters,.results{justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
 #filters{border-bottom:1px solid var(--line)}
 #roster{gap:clamp(22px,2.3vw,52px);max-width:100%;overflow:auto;scrollbar-width:none}
 #roster button{position:relative;white-space:nowrap;padding:13px 0 17px;font:400 clamp(24px,2.12vw,42px)/1 Jersey;color:var(--quiet);letter-spacing:.005em;transition:color .16s}
@@ -210,9 +210,9 @@ html.subpage{scroll-snap-type:none;scrollbar-color:#886175 #110c15;scrollbar-gut
 #roster button:disabled{color:#796b7d;cursor:not-allowed}
 body.static #roster button:after{transition:none}
 #choices{gap:10px;flex-wrap:wrap;padding:0 0 10px}
-#pages select,.outline,#arrows button{font:700 clamp(14px,1.13vw,20px) Space;min-height:44px;border:1px solid #ffdbef45;background-color:#160e19;color:var(--ivory);border-radius:26px;cursor:pointer;padding:0 18px;transition:border-color .16s}
+#pages select,.outline{font:700 clamp(14px,1.13vw,20px) Space;min-height:44px;border:1px solid #ffdbef45;background-color:#160e19;color:var(--ivory);border-radius:26px;cursor:pointer;padding:0 18px;transition:border-color .16s}
 #pages select{appearance:none;min-width:0;padding:0 40px 0 16px;background-repeat:no-repeat;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='m1 1 6 6 6-6' stroke='%23ffda84' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-position:right 15px center}
-#pages select:hover,#pages select:focus-visible,.outline:hover,#arrows button:enabled:hover{border-color:var(--gold);outline:none}
+#pages select:hover,#pages select:focus-visible,.outline:hover{border-color:var(--gold);outline:none}
 .results{font-size:.88em;color:var(--quiet);min-height:58px}
 .results button,.goldLink{display:inline-flex;align-items:center;min-height:43px;font-weight:700}
 .results button:hover,.goldLink:hover{color:#fff1c4;text-decoration:underline;text-underline-offset:5px}
@@ -229,9 +229,6 @@ body.static #roster button:after{transition:none}
 #scorecard details{margin-left:auto}
 #scorecard summary{cursor:pointer;color:var(--gold)}
 /* History */
-#arrows{gap:10px}
-#arrows button{padding:0;width:44px;font-size:21px}
-#arrows button:disabled{opacity:.35;cursor:default}
 .legend,.wrap p{color:var(--quiet);max-width:62ch}
 .legend{margin-top:10px}
 #plot{margin:3.4em 0 4em 3em;height:clamp(150px,14vw,260px);display:flex;position:relative}
@@ -254,12 +251,7 @@ body.static #roster button:after{transition:none}
 .score b{float:right;color:var(--ivory)}
 .score .split{height:10px;background:#8e8390;margin-top:1.5em;justify-content:space-between;gap:0}
 .split i{background:var(--gold);height:100%}.split i+i{background:#ff354c}
-#timeline{border-top:1px solid var(--line);padding-top:3em}
-#milestones{display:grid;grid-template-columns:repeat(5,1fr);gap:1.8em;padding-top:2em}
-#milestones a{border-top:2px solid #854051;padding-top:1em}
-#milestones span{display:block;font:400 1.8em Jersey;color:var(--gold);margin-bottom:.25em}
-#milestones a:hover{border-color:var(--gold)}
-#milestones b{color:var(--gold)}
+#report{padding-bottom:0}
 /* Guide */
 .explain{display:grid;grid-template-columns:repeat(3,1fr);gap:5vw;margin:1em auto 4em}
 .stepArt{display:flex;flex-direction:row-reverse;gap:18px;align-items:center;margin-bottom:.7em;font:bold .9em Space;color:var(--gold);letter-spacing:.14em}
@@ -285,7 +277,6 @@ body.static #roster button:after{transition:none}
  #filters{display:block}#choices{margin-top:14px}
  #roster{gap:3vw;border-bottom:1px solid var(--line)}
  #report{gap:4vw}
- #milestones{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:800px){
  .nav a[aria-current]:after{height:2px}
@@ -338,15 +329,12 @@ body.static #roster button:after{transition:none}
  #library .bout em{display:none}
  #pages .still{margin-bottom:4px}
  .results{min-height:50px}
- #milestones{grid-template-columns:1fr 1fr;gap:1.4em}
  #plot{margin:3em 6px 3.4em 2.1em;height:135px}
  #plot button b,.rule{font-size:.7em}
  #plot button:nth-of-type(even):not([aria-pressed=true]) b{visibility:hidden}
  #plot button span{font-size:12px}
  #plot button:first-of-type span{translate:-15%}
  #plot button:last-of-type span{translate:-80%}
- #arrows{width:100%;gap:12px}
- #arrows select{flex:1}
  .legend{font-size:14px;margin-top:1.1em}
  .score>div{gap:14px}.score span,.score p{font-size:13px}
  .score strong{font-size:54px}

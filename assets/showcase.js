@@ -442,8 +442,7 @@ const gens=generations.map(g=>g.gen);
 const choose=(q,values,format=x=>x)=>$(q).innerHTML=values.map(v=>'<option value="'+v+'">'+format(v)+'</option>').join('');
 choose('#edition',['',...gens],v=>v===''?'All generations':'Gen '+v);
 choose('#opponent',['',...roster],v=>v||'Any opponent');
-choose('#generation',gens,v=>'Generation '+v);
-let current='home',homeStep=0,chosen='',limit=12,chosenGen=gens[0];
+let current='home',homeStep=0,chosen='',limit=12;
 let featured=[],slideIndex=0;
 let artTick=0,artTime=0;
 $('#scene img').src=sky.poster;
@@ -676,9 +675,6 @@ for(const g of [...generations].reverse()){
 }
 function selectGeneration(n,save=true){
  const g=generations.find(x=>x.gen===n)||generations[0];
- chosenGen=g.gen;
- $('#generation').value=g.gen;
- $('#older').disabled=g.gen===gens.at(-1);$('#newer').disabled=g.gen===gens[0];
  all('#plot button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.gen)===g.gen));
  const date=new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric',day:'numeric'});
  const count=entries.filter(([,v])=>v.gen===g.gen).length;
@@ -701,21 +697,12 @@ function selectGeneration(n,save=true){
   '<p>'+fmt(g.won)+' wins &nbsp;·&nbsp; '+fmt(g.lost)+' losses'+(g.draws?' &nbsp;·&nbsp; '+fmt(g.draws)+' draws':'')+'<b>'+fmt(g.games)+' games</b></p></div>';
  if(save)updateUrl('progress?gen='+g.gen)
 }
-$('#generation').onchange=e=>selectGeneration(Number(e.target.value));
-$('#older').onclick=()=>selectGeneration(chosenGen-1);
-$('#newer').onclick=()=>selectGeneration(chosenGen+1);
 plot.onkeydown=e=>{
  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
  e.preventDefault();
  const n=Number(e.target.dataset.gen)+(e.key==='ArrowLeft'?-1:1);
  if(gens.includes(n)){selectGeneration(n);plot.querySelector('[data-gen="'+n+'"]').focus({preventScroll:true})}
 };
-for(const [g,text] of [[0,'Health guides the first bot'],[2,'A network learns to judge positions'],[7,'Homegrown training beats Gen 6'],[11,'A new line starts from YomiBench'],[18,'Two generations of practice data']]){
- const link=document.createElement('a');
- link.href='#progress?gen='+g;
- link.innerHTML='<span>Gen '+g+'</span>'+text+' <b>↗</b>';
- $('#milestones').append(link)
-}
 function changePage(route,push=true,restore=null){
  const [id,query]=route.split('?'),params=new URLSearchParams(query);
  const next=Object.hasOwn(names,id)?id:'home';
@@ -753,12 +740,6 @@ document.addEventListener('click',event=>{
  const a=event.target.closest('a[href^="#"]');
  if(!a||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
  event.preventDefault();
- if(a.closest('#milestones')){
-  selectGeneration(Number(a.hash.split('=')[1]));
-  $('#generation').focus({preventScroll:true});
-  $('.plotHead').scrollIntoView({block:'start',behavior:stopped?'instant':'smooth'});
-  return
- }
  changePage(a.hash.slice(1))
 });
 if(location.protocol!=='about:'){
