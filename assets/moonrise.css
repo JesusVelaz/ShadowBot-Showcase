@@ -226,8 +226,6 @@ body.static #roster button:after{transition:none}
 #scorecard{font-size:clamp(13px,1.05vw,16px);gap:10px 20px;padding:17px 0 0;flex-wrap:wrap}
 #scorecard i{height:8px;width:8px;margin-right:8px;background:#aaa1ff}
 #scorecard span+span i{background:#ff6d77}
-#scorecard details{margin-left:auto}
-#scorecard summary{cursor:pointer;color:var(--gold)}
 /* History */
 .legend,.wrap p{color:var(--quiet);max-width:62ch}
 .legend{margin-top:10px}
@@ -477,9 +475,7 @@ body.static #film::backdrop{animation:none}
  .nowPlaying{display:block}
  #filmTitle{font-size:clamp(29px,8.2vw,38px)}
  #filmMeta{border:none;padding:0;display:block;font-size:13px;margin-top:4px}
- #scorecard{padding-top:13px;font-size:12px;gap:7px 13px;display:grid;grid-template-columns:auto 1fr}
- #scorecard span:nth-child(2){grid-row:2}
- #scorecard details{grid-column:2;grid-row:1/3;text-align:right}
+ #scorecard{padding-top:13px;font-size:12px;gap:7px 13px}
  #film aside{border-top:1px solid var(--rule);margin-top:15px;padding-top:15px}
  #moreTitle{font-size:27px}
  #suggestions{grid-template-columns:1fr;gap:12px}

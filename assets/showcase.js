@@ -20,7 +20,7 @@ function archive(data,measure){
    if(matches[key]||!data.posters[id]||!/^[a-f0-9]{32}$/.test(id))throw Error(file);
    if(measure)v.duration=measure(file);
    matches[key]={file,gen,chars:v.characters,turns:v.turns,time:v.duration,poster:data.posters[id],
-    type:v.label,blue:v.blue,red:v.red,seat:v.winSeat,end:v.end,behind:v.behind};
+    type:v.label,blue:v.blue,red:v.red,end:v.end,behind:v.behind};
   }
  }
  return {matches,generations}
@@ -585,10 +585,8 @@ function fightButton(key,m){
 }
 $('#exampleFilm').append(fightButton('bea699',matches.bea699));
 function filmDetails(m){
- const winner=m.seat===1?'Blue':m.seat===2?'Red':'';
- const extra=m.end==='ko'?'knockout':'time limit';
- $('#scorecard').innerHTML='<span><i></i>'+esc(shortName(m.blue))+' · '+m.chars[0]+'</span><span><i></i>'+esc(shortName(m.red))+' · '+m.chars[1]+'</span>'+
-  (winner?'<details><summary>Result</summary>'+winner+' wins · '+extra+'</details>':'')
+ $('#scorecard').innerHTML='<span><i></i>'+esc(shortName(m.blue))+' · '+m.chars[0]+'</span>'+
+  '<span><i></i>'+esc(shortName(m.red))+' · '+m.chars[1]+'</span>'
 }
 function readRoute(){
  const [hash,query]=location.hash.slice(1).split('?');
