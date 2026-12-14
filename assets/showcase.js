@@ -172,10 +172,11 @@ function go(index){
   scrollTo({top:stops[index].offsetTop,behavior:stopped?'instant':'smooth'});
   return
  }
- const start=performance.now();
+ let start;
  document.documentElement.classList.add('entering');
  function leap(now){
-  const progress=stopped?1:clamp((now-start)/1100);
+  start??=now;
+  const progress=stopped?1:clamp((now-start)/1200);
   scrollTo({top:stops[1].offsetTop*progress,behavior:'instant'});
   if(progress<1)entranceFrame=requestAnimationFrame(leap);
   else cancelEntrance()
@@ -429,7 +430,6 @@ function draw(layout){
  if(layout){
  if(i!==selected){
   selected=i;const [name,count,desc]=fighters[i];
-  $('#cast .eyebrow').textContent='Fighter 0'+(i+1)+' / 05';
   $('#cast h2').textContent=name;$('#cast p').textContent=desc;
   $('#cast a').href='#replays?fighter='+name;$('#cast a span').textContent='All '+count+' replays';
   showPicks(i);
