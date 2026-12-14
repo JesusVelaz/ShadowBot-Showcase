@@ -28,10 +28,8 @@ function archive(data,measure){
 const {matches,generations}=archive(RAW);
 const latestKey=Object.keys(matches).find(k=>matches[k].gen===generations[0].gen&&matches[k].type.startsWith('Showcase match'));
 for(const f of fighters)f[1]=Object.values(matches).filter(m=>m.chars.includes(f[0])).length;
-const details={
- mod:['Fight SH4D0W','An offline opponent is in development for Steam Workshop and mod.io. Pick both fighters and set the difficulty.','Get the game on Steam','https://store.steampowered.com/app/2212330/']
-};
-const film=$('#film'),movie=$('#film video'),info=$('#info'),pref=matchMedia('(prefers-reduced-motion: reduce)'),ctrl=$('.sound');
+
+const film=$('#film'),movie=$('#film video'),pref=matchMedia('(prefers-reduced-motion: reduce)'),ctrl=$('.sound');
 let stopped=pref.matches,paused=true,raf=0,prev=0,clock=0,selected=-1;
 function playback(){
  paused=isPage()||stopped||document.hidden||!!$('dialog[open]')||scrollY>$('#journey').offsetHeight;
@@ -132,16 +130,12 @@ film.onclose=()=>{
  movie.removeAttribute('src');movie.load();
  playback();syncArt()
 };
-info.onclose=()=>{playback();syncArt()};
-for(const dlg of [info,film]){
- const dismiss=dlg===film?closeFilm:()=>dlg.close();
- dlg.querySelector('.close').onclick=dismiss;
- dlg.onclick=e=>{
-  if(e.target!==dlg)return;
-  const r=dlg.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss()
- }
-}
+film.querySelector('.close').onclick=closeFilm;
+film.onclick=e=>{
+ if(e.target!==film)return;
+ const r=film.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeFilm()
+};
 
 $('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',$('#nav').classList.toggle('visible'));
 function hideNav(){$('#nav').classList.remove('visible');$('.menu').setAttribute('aria-expanded','false')}
@@ -150,11 +144,7 @@ fighters.forEach(([name],i)=>tabs.insertAdjacentHTML('beforeend','<button data-s
 document.addEventListener('click',e=>{
  const btn=e.target.closest('button');
  if(!e.target.closest('.menu'))hideNav();
- if(btn?.dataset.info){
-  const [title,desc,action,href]=details[btn.dataset.info];
-  $('#heading').textContent=title;$('#info p').textContent=desc;$('#info a').textContent=action+' ↗';$('#info a').href=href;
-  info.showModal();playback();syncArt()
- }
+
  if(btn?.dataset.step){
   if(isPage()){
    if(btn.closest('footer'))scrollTo({top:0,behavior:stopped?'instant':'smooth'});
@@ -166,37 +156,90 @@ document.addEventListener('click',e=>{
  }
 });
 const stops=[...document.querySelectorAll('.stop')];
+// The leap needs enough time for the scarf to unravel. The sprite renderer
+// already eases the jump, so drive scroll progress linearly for this step.
+let entranceFrame=0;
+function cancelEntrance(){
+ if(!entranceFrame)return;
+ cancelAnimationFrame(entranceFrame);
+ entranceFrame=0;
+ document.documentElement.classList.remove('entering')
+}
 function go(index){
- scrollTo({top:stops[index].offsetTop,behavior:stopped?'instant':'smooth'})
+ if(entranceFrame&&index===1)return;
+ cancelEntrance();
+ if(index!==1||scrollY>2||stopped){
+  scrollTo({top:stops[index].offsetTop,behavior:stopped?'instant':'smooth'});
+  return
+ }
+ const start=performance.now();
+ document.documentElement.classList.add('entering');
+ function leap(now){
+  const progress=stopped?1:clamp((now-start)/1100);
+  scrollTo({top:stops[1].offsetTop*progress,behavior:'instant'});
+  if(progress<1)entranceFrame=requestAnimationFrame(leap);
+  else cancelEntrance()
+ }
+ entranceFrame=requestAnimationFrame(leap)
+}
+function currentStop(){
+ return entranceFrame?1:Math.round(scrollY/stops[1].offsetTop)
 }
 addEventListener('keydown',e=>{
  if(isPage()||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||$('dialog[open]'))return;
  const dir={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[e.key];
  if(!dir)return;
- const k=Math.round(scrollY/stops[1].offsetTop);
- if(scrollY>stops.at(-1).offsetTop+2||k+dir<0||k+dir>=stops.length)return;
- e.preventDefault();hideNav();go(k+dir);
+ const k=currentStop();
+ if(scrollY>stops.at(-1).offsetTop+2||!stops[k+dir])return;
+ e.preventDefault();hideNav();go(k+dir)
 });
-// Give a wheel detent and a trackpad flick the same single step. Let the
-// browser handle touch, zoom, dialogs, and scrolling out of the last frame.
+
+// Count small trackpad deltas together. Consume the momentum after the first step.
 let lastWheel=-Infinity,travel=0,stepped=false;
 addEventListener('wheel',e=>{
  if(isPage()||e.ctrlKey||e.metaKey||e.defaultPrevented||$('dialog[open]')||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
  const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?stage.clientHeight:1);
  const now=performance.now();
- if(now-lastWheel>160||travel*dy<0){travel=0;stepped=false}
+ if(now-lastWheel>125||travel*dy<0){travel=0;stepped=false}
  lastWheel=now;
- if(stepped){e.preventDefault();return}
- const n=Math.round(scrollY/stops[1].offsetTop),end=stops.at(-1).offsetTop;
- if(scrollY>end+2||(dy>0&&scrollY>=end-1)||(dy<0&&scrollY<=1))return;
  if(!e.cancelable)return;
+ if(stepped){e.preventDefault();return}
+ const n=currentStop(),end=stops.at(-1).offsetTop;
+ if(scrollY>end+2||(dy>0&&scrollY>=end-1)||(dy<0&&scrollY<=1))return;
  e.preventDefault();
  travel+=dy;
- if(Math.abs(travel)>=26){
+ if(Math.abs(travel)>=4){
   stepped=true;
   hideNav();go(Math.max(0,Math.min(stops.length-1,n+Math.sign(dy))));
  }
 },{passive:false});
+
+// Take over only vertical, single-finger swipes between fighter stops.
+// Otherwise leave the browser in charge of zoom, taps and the footer.
+let touchOrigin=null;
+stage.addEventListener('touchstart',e=>{
+ touchOrigin=null;
+ if(e.touches.length!==1||window.visualViewport?.scale>1)return;
+ const index=scrollY<=stops.at(-1).offsetTop+2?currentStop():-1;
+ const {clientX:x,clientY:y}=e.touches[0];
+ if(index>=0)touchOrigin={index,x,y};
+},{passive:true});
+stage.addEventListener('touchcancel',()=>{touchOrigin=null},{passive:true});
+stage.addEventListener('touchend',()=>{touchOrigin=null},{passive:true});
+stage.addEventListener('touchmove',e=>{
+ const start=touchOrigin;
+ if(!start||e.touches.length!==1||!e.cancelable||e.defaultPrevented)return;
+ if(start.handled){e.preventDefault();return}
+ const finger=e.touches[0],dy=start.y-finger.clientY;
+ if(Math.abs(dy)<=Math.abs(start.x-finger.clientX))return;
+ const target=start.index+Math.sign(dy);
+ if(!stops[target])return;
+ e.preventDefault();
+ if(Math.abs(dy)<22)return;
+ start.handled=true;
+ hideNav();go(target)
+},{passive:false});
+
 
 
 const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>(x=clamp(x),x*x*(3-2*x)),sin=Math.sin,round=Math.round;
@@ -323,7 +366,7 @@ function ribbon(c,x,y,t,released){
  for(let k=length-1;k>=0;k--){
   const u=k/length;
   const rest=Math.sin(k*.30-t*5)*.085*k-k*.26+Math.sin(k*.51-t*7)*k*.03;
-  const wind=sin(8*u-t*6+released*8)*4.4+u*(10-13*released)+sin(12*u-t*4)*1.4;
+  const wind=sin(8*u-t*8)*(1.5+4*u)-3*u+sin(13*u-t*6)*1.4*u;
   const yy=y+round(rest+(wind-rest)*released);
   const xx=x-k,thickness=Math.max(1,round(5-3.8*u));
   box(xx,yy,2,thickness,'#99001f');
@@ -332,22 +375,22 @@ function ribbon(c,x,y,t,released){
  }
 }
 function looseScarf(f,t){
- const off=f<=.095||f>=.90||stopped;
+ const off=f<=.095||f>=.98||stopped;
  tail.hidden=off;if(off)return;
  const w=stage.clientWidth,h=stage.clientHeight,small=w/h<=.9;
- const u=clamp((f-.095)/.805),stretch=smooth(u/.28);
+ const u=clamp((f-.095)/.885),stretch=smooth(u/.33);
  const base=small?Math.min(w*.30,h*.146):Math.min(w*.123,h*.189);
  const at=.095,px=base*(1+at*(small?.25:.55))/35;
  const xf=small?w*(.51+sin(at*6.283)*.21):w*(.706-at*.42);
  const yf=h*((small?.49-(h<=690?.123:.102)*at:.705+.022*at)-sin(at*Math.PI)*(small?.16:.30))+3;
  const startX=xf-(2+Math.tan(round(12*sin(at*Math.PI))*Math.PI/180)*23)*px;
  const startY=yf-23*px;
- const dx=(w+42*px-startX)*u*u;
- const curve=(small?.10:.12)*h*sin(u*Math.PI);
- const size=px*(1-.42*u);
+ const dx=(w+32*px-startX)*u*(.26+.74*u);
+ const curve=(small?.115:.14)*h*sin(u*Math.PI);
+ const size=px*(1-.30*u);
  tail.style.width=round(size*108)+'px';
  tail.style.left=round(startX+dx+sin(u*6.28)*px*2)+'px';
- tail.style.top=round(startY-curve-h*u*.09+sin(u*11)*px*2)+'px';
+ tail.style.top=round(startY-curve-h*u*.055+sin(u*11)*px*1.6)+'px';
  silk.clearRect(0,0,108,72);ribbon(silk,54,36,t,stretch)
 }
 function sprite(id,time,jump,change,flight){
@@ -702,6 +745,7 @@ plot.onkeydown=e=>{
  if(gens.includes(n)){selectGeneration(n);plot.querySelector('[data-gen="'+n+'"]').focus({preventScroll:true})}
 };
 function changePage(route,push=true,restore=null){
+ cancelEntrance();
  const [id,query]=route.split('?'),params=new URLSearchParams(query);
  const next=Object.hasOwn(names,id)?id:'home';
  const home=next==='home';

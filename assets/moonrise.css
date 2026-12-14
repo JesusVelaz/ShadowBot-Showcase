@@ -22,10 +22,10 @@ header{filter:drop-shadow(0 1px 4px #0c0711);position:absolute;z-index:3;inset:0
 .eyes{opacity:0;transition:opacity .22s;filter:drop-shadow(0 0 2px #ff192d) drop-shadow(0 0 4px red)}
 .logo:is(:hover,:focus-visible) .eyes{opacity:1}
 .nav{gap:clamp(20px,3.6vw,72px);position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
-.nav button,.mod,.menu{font-weight:700;font-size:clamp(15px,1.25vw,22px);min-height:44px}
+.nav button,.menu{font-weight:700;font-size:clamp(15px,1.25vw,22px);min-height:44px}
 .nav button:hover,.cue:hover,.next:hover,.footrow a:hover,.footrow button:hover{color:var(--gold)}
-.mod,.sound,.menu{border:1px solid #fff3d889;border-radius:99px;background:#0d041632;gap:14px;display:flex;align-items:center;justify-content:center;padding:0 21px}
-.mod:hover,.menu:hover,.sound:hover{background:var(--ivory);color:#260812}
+.sound,.menu{border:1px solid #fff3d889;border-radius:99px;background:#0d041632;gap:14px;display:flex;align-items:center;justify-content:center;padding:0 21px}
+.menu:hover,.sound:hover{background:var(--ivory);color:#260812}
 .menu{display:none}
 .copy{position:absolute;left:var(--g);top:49%;translate:0 -45%;width:48%;will-change:transform,opacity}
 h1,h2,h3,p{margin:0}
@@ -71,7 +71,7 @@ body:has(dialog[open]){overflow:hidden}
 .nav{display:none;top:calc(100% + 12px);left:auto;right:0;transform:none;min-width:185px;background:#160c19fa;box-shadow:0 8px 24px #18061555;border:1px solid #80494c;padding:12px 18px;border-radius:12px}
 .nav.visible{display:grid;gap:2px}
 .nav button{text-align:left}
-.menu{display:flex}.mod{margin-left:auto;margin-right:10px}.mod,.menu{padding:0 14px;font-size:14px}
+.menu{display:flex}.menu{padding:0 14px;font-size:14px}
 }
 @media(max-aspect-ratio: 9/10){
 .wash,#shade{background:linear-gradient(#0d0513b8,transparent 18%,transparent 35%,#0c070f 62%)}
@@ -90,8 +90,8 @@ body:has(dialog[open]){overflow:hidden}
 #sky{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 90%,transparent)}
 .footrow{font-size:14px}
 }
-@media(max-width:400px){.logo{font-size:25px;gap:5px}.mod,.menu{white-space:nowrap;padding:0 11px;min-height:40px;gap:6px}.bar{gap:10px}}
-@media(max-width:360px){.mod span{display:none}.logo{font-size:21px}.mod,.menu{font-size:13px;padding:0 9px}}
+@media(max-width:400px){.logo{font-size:25px;gap:5px}.menu{white-space:nowrap;padding:0 11px;min-height:40px;gap:6px}.bar{gap:10px}}
+@media(max-width:360px){.logo{font-size:21px}.menu{font-size:13px;padding:0 9px}}
 @media(max-height:530px) and (orientation:landscape){
 header{padding-top:10px}.copy,#cast{top:49%}.copy h1{font-size:23svh}.copy p{font-size:15px;margin:15px 0}.cta{min-height:40px;font-size:15px}.bar{bottom:2svh}.eyebrow{margin-bottom:10px}.sound{width:38px;height:38px}
 }
@@ -165,7 +165,7 @@ html{scroll-snap-type:y mandatory;scroll-padding:0}
 @media(min-aspect-ratio:901/1000) and (max-height:430px){
  #cast .eyebrow{display:none}#cast p{font-size:13px;min-height:0}
  .bar{bottom:1svh}#cast{top:51%}header{padding-top:5px}
- .mod,.menu{min-height:34px}
+ .menu{min-height:34px}
 }
 @media(min-aspect-ratio:901/1000) and (max-width:690px){
  #cast{left:49%;width:48%}.picks h3{font-size:18px}.picks a{font-size:12px}
@@ -175,6 +175,7 @@ html{scroll-snap-type:y mandatory;scroll-padding:0}
 
 /* Moonrise subpages */
 [hidden]{display:none!important}
+html.entering{scroll-snap-type:none}
 html.subpage{scroll-snap-type:none;scrollbar-color:#886175 #110c15;scrollbar-gutter:stable}
 .nav a{position:relative;font-weight:700;font-size:clamp(15px,1.25vw,22px);display:flex;align-items:center;min-height:44px;white-space:nowrap}
 .nav a:after{content:"";position:absolute;bottom:0;left:0;height:3px;background:var(--gold);width:100%;transform:scaleX(0);transition:transform .18s;transform-origin:left}
