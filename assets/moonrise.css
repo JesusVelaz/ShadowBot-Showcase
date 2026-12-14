@@ -94,11 +94,7 @@ body:has(dialog[open]){overflow:hidden}
 header{padding-top:10px}.copy,#cast{top:49%}.copy h1{font-size:23svh}.copy p{font-size:15px;margin:15px 0}.cta{min-height:40px;font-size:15px}.bar{bottom:2svh}.sound{width:38px;height:38px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* The six poses line up with the snap markers. The footer has its own stop. */
-html{scroll-snap-type:y mandatory;scroll-padding:0}
-#journey{position:relative;height:430vh;height:430svh;overflow-anchor:none}
-.stop{position:absolute;top:calc(var(--stop)*66vh);top:calc(var(--stop)*66svh);width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
-.footrow{scroll-snap-align:end}
+
 #cast{top:49.5%;translate:0 -50%;width:min(39%,78svh);left:55%}
 #cast h2{font-size:min(12.6vw,19svh);line-height:.8}
 #cast p{font-size:clamp(16px,min(1.58vw,2.57svh),32px);margin:2.6svh 0 3.4svh;line-height:1.45;min-height:2.9em;max-width:25em}
@@ -168,8 +164,10 @@ html{scroll-snap-type:y mandatory;scroll-padding:0}
 
 /* Moonrise subpages */
 [hidden]{display:none!important}
-html.entering{scroll-snap-type:none}
-html.subpage{scroll-snap-type:none;scrollbar-color:#886175 #110c15;scrollbar-gutter:stable}
+/* The markers position the fighter links without imposing scroll snap. */
+#journey{--stride:clamp(310px,56vh,640px);--stride:clamp(310px,56svh,640px);position:relative;height:calc(100vh + 5*var(--stride));height:calc(100svh + 5*var(--stride));overflow-anchor:none}
+.stop{position:absolute;top:calc(var(--stop)*var(--stride));width:1px;height:1px;pointer-events:none}
+html.subpage{scrollbar-color:#886175 #110c15;scrollbar-gutter:stable}
 .nav a{position:relative;font-weight:700;font-size:clamp(15px,1.25vw,22px);display:flex;align-items:center;min-height:44px;white-space:nowrap}
 .nav a:after{content:"";position:absolute;bottom:0;left:0;height:3px;background:var(--gold);width:100%;transform:scaleX(0);transition:transform .18s;transform-origin:left}
 .nav a:hover,.nav a[aria-current],.goldLink,.results button{color:var(--gold)}
@@ -498,4 +496,28 @@ body.static #film::backdrop{animation:none}
  #suggestions .bout{gap:3px 10px}
  #suggestions strong{font-size:14px}
  #moreTitle{font-size:24px}
+}
+
+
+.footrow{display:grid;grid-template-columns:1fr auto;gap:12px 18px;background:linear-gradient(105deg,#211019,#100a14 75%);padding-block:0 14px}
+.footrow>div{color:#c1b2bf;font-size:clamp(13px,1vw,16px)}
+.footrow>button{min-height:44px;color:var(--gold);font-size:14px}
+.destinations{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #fbd4d324;padding:24px 0}
+.destinations a{display:flex;align-items:center;gap:16px;padding-inline:7%;min-height:44px;font:400 clamp(23px,2vw,36px)/1 Jersey;color:var(--ivory);text-decoration:none;white-space:nowrap}
+.destinations a:first-child{padding-left:0}
+.destinations a+a{border-left:1px solid #fbd4d336}
+.destinations a:after{content:"→";margin-left:auto;color:var(--gold)}
+.destinations svg{width:1em;fill:var(--gold);shape-rendering:crispEdges;transition:translate .15s ease-out}
+.destinations small{display:block;color:#d5c0ca;font:500 clamp(13px,1vw,18px) Space;margin-top:5px}
+.destinations a:hover,.destinations a[aria-current]{color:var(--gold)}
+.destinations a:hover svg{translate:0 -2px}
+@media(max-width:760px){
+ .footrow{grid-template-columns:1fr;gap:10px}
+ .footrow>button{justify-self:start}
+ .destinations{padding-block:16px}
+ .destinations a{padding:0;font-size:clamp(17px,5vw,22px);justify-content:center}
+ .destinations small{font-size:clamp(10px,2.65vw,14px)}
+ .destinations svg,.destinations a:after{display:none}
+ .destinations a:last-child{justify-content:flex-end}
+ .destinations a:first-child{justify-content:flex-start}
 }

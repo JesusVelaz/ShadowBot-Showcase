@@ -156,90 +156,37 @@ document.addEventListener('click',e=>{
  }
 });
 const stops=[...document.querySelectorAll('.stop')];
-// The leap needs enough time for the scarf to unravel. The sprite renderer
-// already eases the jump, so drive scroll progress linearly for this step.
-let entranceFrame=0;
-function cancelEntrance(){
- if(!entranceFrame)return;
- cancelAnimationFrame(entranceFrame);
- entranceFrame=0;
- document.documentElement.classList.remove('entering')
-}
+// Only an explicit navigation action moves the viewport.
 function go(index){
- if(entranceFrame&&index===1)return;
- cancelEntrance();
- if(index!==1||scrollY>2||stopped){
-  scrollTo({top:stops[index].offsetTop,behavior:stopped?'instant':'smooth'});
-  return
- }
- let start;
- document.documentElement.classList.add('entering');
- function leap(now){
-  start??=now;
-  const progress=stopped?1:clamp((now-start)/1200);
-  scrollTo({top:stops[1].offsetTop*progress,behavior:'instant'});
-  if(progress<1)entranceFrame=requestAnimationFrame(leap);
-  else cancelEntrance()
- }
- entranceFrame=requestAnimationFrame(leap)
+ scrollTo({top:stops[index].offsetTop,behavior:stopped?'instant':'smooth'})
 }
-function currentStop(){
- return entranceFrame?1:Math.round(scrollY/stops[1].offsetTop)
-}
-addEventListener('keydown',e=>{
- if(isPage()||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||$('dialog[open]'))return;
- const dir={ArrowRight:1,ArrowLeft:-1,ArrowDown:1,ArrowUp:-1}[e.key];
+tabs.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+ const dir={ArrowRight:1,ArrowLeft:-1}[e.key];
  if(!dir)return;
- const k=currentStop();
- if(scrollY>stops.at(-1).offsetTop+2||!stops[k+dir])return;
- e.preventDefault();hideNav();go(k+dir)
+ const button=tabs.children[selected+dir];
+ if(button){button.focus({preventScroll:true});button.click()}
 });
 
-// Count small trackpad deltas together. Consume the momentum after the first step.
-let lastWheel=-Infinity,travel=0,stepped=false;
-addEventListener('wheel',e=>{
- if(isPage()||e.ctrlKey||e.metaKey||e.defaultPrevented||$('dialog[open]')||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
- const dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?stage.clientHeight:1);
+// Scroll position selects a scene. Finish the pose on the animation clock
+// so stopping between markers never leaves a character suspended in midair.
+let pose=null;
+function stagePosition(){
+ const distance=clamp(scrollY/stops.at(-1).offsetTop)*fighters.length;
+ const target=scrollY<Math.min(96,stops[1].offsetTop/2)?0:Math.max(1,round(distance));
  const now=performance.now();
- if(now-lastWheel>125||travel*dy<0){travel=0;stepped=false}
- lastWheel=now;
- if(!e.cancelable)return;
- if(stepped){e.preventDefault();return}
- const n=currentStop(),end=stops.at(-1).offsetTop;
- if(scrollY>end+2||(dy>0&&scrollY>=end-1)||(dy<0&&scrollY<=1))return;
- e.preventDefault();
- travel+=dy;
- if(Math.abs(travel)>=4){
-  stepped=true;
-  hideNav();go(Math.max(0,Math.min(stops.length-1,n+Math.sign(dy))));
+ if(!pose||stopped){
+  pose={target,value:target,moving:false};
+ }else if(pose.target!==target){
+  pose={target,value:pose.value,from:pose.value,start:now,moving:true}
  }
-},{passive:false});
-
-// Take over only vertical, single-finger swipes between fighter stops.
-// Otherwise leave the browser in charge of zoom, taps and the footer.
-let touchOrigin=null;
-stage.addEventListener('touchstart',e=>{
- touchOrigin=null;
- if(e.touches.length!==1||window.visualViewport?.scale>1)return;
- const index=scrollY<=stops.at(-1).offsetTop+2?currentStop():-1;
- const {clientX:x,clientY:y}=e.touches[0];
- if(index>=0)touchOrigin={index,x,y};
-},{passive:true});
-stage.addEventListener('touchcancel',()=>{touchOrigin=null},{passive:true});
-stage.addEventListener('touchend',()=>{touchOrigin=null},{passive:true});
-stage.addEventListener('touchmove',e=>{
- const start=touchOrigin;
- if(!start||e.touches.length!==1||!e.cancelable||e.defaultPrevented)return;
- if(start.handled){e.preventDefault();return}
- const finger=e.touches[0],dy=start.y-finger.clientY;
- if(Math.abs(dy)<=Math.abs(start.x-finger.clientX))return;
- const target=start.index+Math.sign(dy);
- if(!stops[target])return;
- e.preventDefault();
- if(Math.abs(dy)<22)return;
- start.handled=true;
- hideNav();go(target)
-},{passive:false});
+ if(pose.moving){
+  const progress=clamp((now-pose.start)/(pose.from<1||target===0?280:170));
+  pose.value=pose.from+(target-pose.from)*progress;
+  pose.moving=progress<1
+ }
+ return pose.value
+}
 
 
 
@@ -355,45 +302,115 @@ function paintFighter(c,id,t,jump){
  c.restore();
  return lift
 }
-// At rest the scarf follows the neck. The loose end moves on its own
-// canvas so it can fly beyond the bounds of the fighter during the leap.
+// At rest the scarf follows the neck. Scroll only decides when the knot slips.
+// After that the silk flies on its own clock, then blows back on the way home.
 const tail=document.createElement('canvas'),silk=tail.getContext('2d');
-tail.width=108;tail.height=72;tail.id='looseScarf';tail.setAttribute('aria-hidden','true');
-tail.style.cssText='position:absolute;translate:-50% -50%;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 3px 1px #35041255)';
+tail.width=112;tail.height=96;tail.id='looseScarf';tail.setAttribute('aria-hidden','true');
+tail.style.cssText='position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 3px 1px #35041255)';
+tail.hidden=true;
 actor.before(tail);
-function ribbon(c,x,y,t,released){
- const length=27+round(released*13);
- const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(round(x),round(y),w,round(h))};
- for(let k=length-1;k>=0;k--){
-  const u=k/length;
-  const rest=Math.sin(k*.30-t*5)*.085*k-k*.26+Math.sin(k*.51-t*7)*k*.03;
-  const wind=sin(8*u-t*8)*(1.5+4*u)-3*u+sin(13*u-t*6)*1.4*u;
-  const yy=y+round(rest+(wind-rest)*released);
-  const xx=x-k,thickness=Math.max(1,round(5-3.8*u));
-  box(xx,yy,2,thickness,'#99001f');
-  box(xx,yy-1,2,Math.max(1,thickness-1),'#ff1d34');
-  box(xx,yy-1,2,1,'#ff5943')
+const SILK=28,FLIGHT=1.28,KNOT=.095;
+const hang=(k,t)=>Math.sin(k*.30-t*5)*.085*k-k*.26+Math.sin(k*.51-t*7)*k*.03;
+// Points run from the knot to the hem. Strips stay thick when the silk turns upright.
+function weave(c,points,fold){
+ for(let k=points.length-1;k>=0;k--){
+  const [x,y]=points[k],[ax,ay]=points[Math.max(0,k-1)],[bx,by]=points[Math.min(points.length-1,k+1)];
+  const run=Math.hypot(bx-ax,by-ay)||1,thick=Math.max(1,round(5-3.8*k/points.length))-2;
+  const w=Math.max(2,round(2+thick*Math.abs(by-ay)/run)),h=Math.max(1,round(2+thick*Math.abs(bx-ax)/run));
+  const left=round(x-(w-2)/2),top=round(y),under=fold&&fold(k);
+  c.fillStyle='#99001f';c.fillRect(left,top,w,h);
+  c.fillStyle=under?'#c9102b':'#ff1d34';c.fillRect(left,top-1,w,Math.max(1,h-1));
+  if(!under){c.fillStyle='#ff5943';c.fillRect(left,top-1,w,1)}
  }
 }
-function looseScarf(f,t){
- const off=f<=.095||f>=.98||stopped;
- tail.hidden=off;if(off)return;
- const w=stage.clientWidth,h=stage.clientHeight,small=w/h<=.9;
- const u=clamp((f-.095)/.885),stretch=smooth(u/.33);
- const base=small?Math.min(w*.30,h*.146):Math.min(w*.123,h*.189);
- const at=.095,px=base*(1+at*(small?.25:.55))/35;
- const xf=small?w*(.51+sin(at*6.283)*.21):w*(.706-at*.42);
- const yf=h*((small?.49-(h<=690?.123:.102)*at:.705+.022*at)-sin(at*Math.PI)*(small?.16:.30))+3;
- const startX=xf-(2+Math.tan(round(12*sin(at*Math.PI))*Math.PI/180)*23)*px;
- const startY=yf-23*px;
- const dx=(w+32*px-startX)*u*(.26+.74*u);
- const curve=(small?.115:.14)*h*sin(u*Math.PI);
- const size=px*(1-.30*u);
- tail.style.width=round(size*108)+'px';
- tail.style.left=round(startX+dx+sin(u*6.28)*px*2)+'px';
- tail.style.top=round(startY-curve-h*u*.055+sin(u*11)*px*1.6)+'px';
- silk.clearRect(0,0,108,72);ribbon(silk,54,36,t,stretch)
+function ribbon(c,x,y,t){
+ weave(c,Array.from({length:27},(_,k)=>[x-k,y+round(hang(k,t))]))
 }
+// The knot in stage pixels. This mirrors the actor placement in draw().
+function knotAt(f,w,h){
+ const small=w/h<=.9,jump=sin(f*Math.PI);
+ const px=(small?Math.min(w*.30,h*.146):Math.min(w*.123,h*.189))*(1+f*(small?.25:.55))/35;
+ const x=small?w*(.51+sin(f*6.283)*.21):w*(.706-f*.42);
+ const y=h*(small?.49-(h<=690?.123:.102)*f:.705+.022*f)-jump*h*(small?.16:.30)+3;
+ return {x:x-(2+Math.tan(round(jump*12)*Math.PI/180)*23)*px,y:y-23*px,px}
+}
+let silkFlight=null,silkTied=false,silkF=0,silkT=0,silkFrame=0,silkNow=0;
+function looseScarf(f,t){
+ const w=stage.clientWidth;
+ if(stopped||!w){silkFlight=null;silkTied=!!w&&f<=KNOT;silkF=f;tail.hidden=true;return}
+ let s=silkFlight;
+ if(!s&&f>KNOT){
+  // A restored page starts on a fighter, so its scarf has already blown away.
+  s=silkFlight={from:Math.min(f,.21),age:silkTied?0:FLIGHT,home:0,back:false,dx:0,dy:0};
+  silkTied=false
+ }else if(!s)silkTied=true;
+ if(s){
+  if(f<=KNOT)s.back=true;
+  else if(f<silkF-.001)s.back=f<.8;
+  else if(f>silkF+.001){
+   if(s.back&&s.home===1)silkFlight=s={from:Math.min(f,.21),age:0,home:0,back:false,dx:0,dy:0};
+   s.back=false
+  }
+ }
+ silkF=f;silkT=t;
+ flySilk(0);
+ if(silkFlight&&!tail.hidden&&!paused&&!silkFrame){silkNow=0;silkFrame=requestAnimationFrame(silkTick)}
+}
+function dropSilk(){silkFlight=null;silkTied=false;tail.hidden=true}
+function silkTick(now){
+ silkFrame=0;
+ if(!silkFlight||stopped||paused)return;
+ const dt=silkNow?Math.min(.05,(now-silkNow)/1000):0;
+ silkNow=now;flySilk(dt);
+ if(silkFlight&&!tail.hidden)silkFrame=requestAnimationFrame(silkTick)
+}
+function flySilk(dt){
+ const s=silkFlight,w=stage.clientWidth,h=stage.clientHeight;
+ if(!s||!w){tail.hidden=true;return}
+ s.age=Math.min(FLIGHT,s.age+dt);
+ s.home=clamp(s.home+(s.back?dt:-dt)*2.4);
+ if(s.home===1&&silkF<=KNOT){
+  // Back on the neck. Let the actor canvas draw it again.
+  silkFlight=null;silkTied=true;tail.hidden=true;previousSprite='';refresh();return
+ }
+ if(s.age>=FLIGHT&&!s.back&&!s.home){tail.hidden=true;s.nodes=null;return}
+ const e=s.age/FLIGHT,home=smooth(s.home),start=knotAt(s.from,w,h),neck=knotAt(silkF,w,h);
+ const free=smooth(s.age/.4)*(1-home);
+ // The jump drags the loose silk for a moment, then the wind takes it up and across.
+ const grip=Math.exp(-s.age/.14);
+ if(s.neck&&!s.back){s.dx+=(neck.x-s.neck.x)/w*grip;s.dy+=(neck.y-s.neck.y)/h*grip}
+ s.neck=neck;
+ const ox=start.x+s.dx*w,oy=start.y+s.dy*h;
+ const go=.2*e+.8*Math.pow(e,2),high=h*(w/h<=.9?.17:.15);
+ const fx=ox+(w+46*start.px-ox)*go;
+ const fy=oy+(high-oy)*smooth(e*1.35)+sin(e*9)*h*.028*smooth(e*3);
+ const x=fx+(neck.x-fx)*home,y=fy+(neck.y-fy)*home;
+ const flown=start.px*(1-.22*e),px=flown+(neck.px-flown)*home;
+ // Each bit of silk follows the one ahead of it, so the hem trails the real path.
+ const gap=1+.35*free;
+ const nodes=s.nodes||=Array.from({length:SILK},(_,k)=>[x-k*px,y+hang(k,silkT)*px]);
+ nodes[0]=[x,y];
+ for(let k=1;k<SILK;k++){
+  const [ax,ay]=nodes[k-1],n=nodes[k];
+  const dx=n[0]-ax,dy=n[1]-ay,d=Math.hypot(dx,dy)||1,reach=gap*px;
+  n[0]=ax+dx/d*reach;n[1]=ay+dy/d*reach;
+  // Near the neck, settle into the same shape the actor draws.
+  const rest=1-free;
+  n[0]+=(x-k*px-n[0])*rest;n[1]+=(y+hang(k,silkT)*px-n[1])*rest
+ }
+ const wave=k=>k*.42-s.age*13;
+ const points=nodes.map(([nx,ny],k)=>{
+  const [ax,ay]=nodes[Math.max(0,k-1)],[bx,by]=nodes[Math.min(SILK-1,k+1)],d=Math.hypot(bx-ax,by-ay)||1;
+  const u=k/SILK,flap=free*(sin(wave(k))*(1+3.4*u)*Math.min(1,k/4)+sin(k*.8-s.age*19)*u);
+  return [56+(nx-x)/px-(by-ay)/d*flap,48+(ny-y)/px+(bx-ax)/d*flap]
+ });
+ silk.clearRect(0,0,112,96);
+ weave(silk,points,free>.3?k=>k>3&&Math.cos(wave(k))>.45:null);
+ tail.style.width=round(px*112)+'px';
+ tail.style.transform='translate3d('+round(x-56*px)+'px,'+round(y-48*px)+'px,0)';
+ tail.hidden=false
+}
+
 function sprite(id,time,jump,change,flight){
  const model=Math.max(id,0);
  if(!looks[model].image.naturalWidth)return;
@@ -403,13 +420,13 @@ function sprite(id,time,jump,change,flight){
  const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(round(x),round(y),round(w),round(h))};
  const [,breath]=idlePose(0,time);
  const wrap=1-smooth((flight-.04)/.09);
- if(flight<=.095)ribbon(c,-2,-23+(jump>.05?0:breath),time,0);
+ looseScarf(flight,time);
+ if(flight<=KNOT&&!silkFlight)ribbon(c,-2,-23+(jump>.05?0:breath),time,0);
  const lift=paintFighter(c,model,time,jump);
  if(wrap>0){
   const width=round(10*wrap);
   box(-4,-24+lift,width,3,'#b20c29');box(-4,-24+lift,width,2,red)
  }
- looseScarf(flight,time);
  if(change>.05){
   for(let i=0;i<14;i++){
    const a=i*2.4,r=16+(i%5)*2.5+(1-change)*10;
@@ -423,7 +440,7 @@ let previousSprite='',dirty=true;
 function draw(layout){
  if(isPage())return;
  const w=stage.clientWidth,h=stage.clientHeight,small=w/h<=.9;
- const pos=clamp(scrollY/($('#journey').offsetHeight-h))*fighters.length;
+ const pos=stagePosition();
  const flight=stopped?Number(pos>=.5):smooth((pos-.09)/.82),jump=sin(flight*Math.PI);
  const i=Math.max(0,Math.round(pos)-1);
  const phase=stopped||pos<1?0:1-smooth((.5-Math.abs(pos-1-i))/.235);
@@ -463,9 +480,9 @@ function draw(layout){
 }
 function tick(now){
  raf=0;
- const layout=dirty;
+ const layout=dirty||pose?.moving;
  if(!paused&&now-prev>=55){clock+=Math.min(85,now-prev)/1000;prev=now;dirty=true}
- if(dirty){draw(layout);dirty=false}
+ if(layout||dirty){draw(layout);dirty=false}
  if(!paused)raf=requestAnimationFrame(tick)
 }
 function refresh(){dirty=true;if(!raf)raf=requestAnimationFrame(tick)}
@@ -482,10 +499,12 @@ const names={replays:'Replays',progress:'Progress','how-it-works':'How it works'
 const entries=Object.entries(matches).sort((a,b)=>b[1].gen-a[1].gen);
 let archiveKeys=new Set();
 const gens=generations.map(g=>g.gen);
+$('#replayTotal').textContent=fmt(entries.length)+' fights';
+$('#generationTotal').textContent=fmt(gens.length)+' generations';
 const choose=(q,values,format=x=>x)=>$(q).innerHTML=values.map(v=>'<option value="'+v+'">'+format(v)+'</option>').join('');
 choose('#edition',['',...gens],v=>v===''?'All generations':'Gen '+v);
 choose('#opponent',['',...roster],v=>v||'Any opponent');
-let current='home',homeStep=0,chosen='',limit=12;
+let current='home',chosen='',limit=12;
 let featured=[],slideIndex=0;
 let artTick=0,artTime=0;
 $('#scene img').src=sky.poster;
@@ -745,11 +764,10 @@ plot.onkeydown=e=>{
  if(gens.includes(n)){selectGeneration(n);plot.querySelector('[data-gen="'+n+'"]').focus({preventScroll:true})}
 };
 function changePage(route,push=true,restore=null){
- cancelEntrance();
  const [id,query]=route.split('?'),params=new URLSearchParams(query);
  const next=Object.hasOwn(names,id)?id:'home';
  const home=next==='home';
- if(!isPage())homeStep=cast.inert?0:selected+1;
+ if(!home){dropSilk();pose=null}
  if(push)updateUrl(home?'home':route,true);
  hideNav();$('dialog[open]')?.close();
  current=next;
@@ -758,7 +776,7 @@ function changePage(route,push=true,restore=null){
  pages.hidden=home;journey.hidden=!home;
  if(home)stage.insertBefore(header,actor);
  else pages.prepend(header);
- all('#nav a').forEach(a=>{
+ all('#nav a,.destinations a').forEach(a=>{
   if(a.hash==='#'+next)a.setAttribute('aria-current','page');
   else a.removeAttribute('aria-current')
  });
@@ -774,8 +792,7 @@ function changePage(route,push=true,restore=null){
   $(next==='replays'?'#pair':'#headline h1').focus({preventScroll:true})
  }
  document.title=(home?'Moonrise':names[next])+' · ShadowBot';
- const target=home&&!push?stops[homeStep].offsetTop:restore?.y||0;
- scrollTo({top:target,behavior:'instant'});
+ scrollTo({top:restore?.y||0,behavior:'instant'});
  playback();displayMotion();syncArt()
 }
 document.addEventListener('click',event=>{
