@@ -716,26 +716,76 @@ $('#more').onclick=()=>{
  const previous=limit;limit+=12;listFights();
  $('#library').children[previous]?.focus({preventScroll:true})
 };
-// Score bars start at parity. Each opponent is different, so don't connect
-// the points into a cumulative skill rating.
+// Generation is a step function of promotion date. The test score below
+// belongs to that generation's particular matchup.
 const plot=$('#plot');
-for(const line of [50,75,100]){
- const label=document.createElement('div');label.className='rule';
- label.style.bottom=(line-50)*2+'%';label.textContent=line+'%';plot.append(label)
+const timeline=generations.slice().reverse();
+const startDay=Date.parse(timeline[0].date),dayMs=86400000;
+const days=(Date.parse(generations[0].date)-startDay)/dayMs;
+const topGen=Math.max(1,gens[0]);
+const dayLabel=ms=>new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+function drawTimeline(){
+ const ticks=Math.min(3,topGen);
+ for(let j=0;j<=ticks;j++){
+  const n=Math.round(j*topGen/ticks),rule=document.createElement('div');
+  rule.className='rule';rule.style.bottom=n/topGen*100+'%';
+  rule.textContent='Gen '+n;rule.setAttribute('aria-hidden','true');plot.append(rule)
+ }
+ const intervals=Math.min(4,days);
+ for(let j=0;j<=intervals;j++){
+  const d=Math.round(j*days/(intervals||1)),label=document.createElement('time');
+  label.style.left=d/(days||1)*100+'%';
+  label.textContent=dayLabel(startDay+d*dayMs);
+  label.setAttribute('aria-hidden','true');plot.append(label)
+ }
+ let path='M0 100';
+ for(const g of timeline){
+  const x=days?(Date.parse(g.date)-startDay)/dayMs/days*100:0;
+  const y=100-g.gen/topGen*100;
+  path+=' H'+x+' V'+y;
+  const point=document.createElement('button');
+  point.dataset.gen=g.gen;
+  point.style.left=x+'%';point.style.top=y+'%';
+  point.style.setProperty('--tone','color-mix(in srgb,#ff445b '+(100-x)+'%,#ffdc89)');
+  const current=g.gen===gens[0];
+  point.setAttribute('aria-label',g.me+', '+dayLabel(Date.parse(g.date))+(current?', current generation':''));
+  point.innerHTML='<span>'+(current?'Current · ':'')+'Gen '+g.gen+'</span>';
+  plot.append(point)
+ }
+ $('#steps').setAttribute('d',path);
+ $('#area').setAttribute('d',path+' V100 Z')
 }
-for(const g of [...generations].reverse()){
- const bar=document.createElement('button');
- bar.style.setProperty('--level',(g.score-.5)*200+'%');
- bar.dataset.gen=g.gen;
- bar.title=g.me+' · '+pct(g.score);
- bar.setAttribute('aria-label',g.me+' scored '+pct(g.score)+' against '+g.rival);
- bar.innerHTML='<i></i><b>'+g.gen+'</b><span>'+pct(g.score)+'</span>';
- bar.onclick=()=>selectGeneration(g.gen);
- plot.append(bar)
+drawTimeline();
+// Use both axes for pointer hits: generations promoted on the same date
+// share an x coordinate, and their touch targets can overlap on phones.
+const points=all('#plot button');
+function nearestPoint(e){
+ const rect=plot.getBoundingClientRect();
+ let best=25,point=null;
+ for(const b of points){
+  const distance=Math.hypot(rect.left+b.offsetLeft-e.clientX,rect.top+b.offsetTop-e.clientY);
+  if(distance<best){best=distance;point=b}
+ }
+ return point
 }
+let highlighted=null;
+function highlight(point){
+ if(highlighted===point)return;
+ highlighted?.classList.remove('preview');
+ highlighted=point;
+ point?.classList.add('preview')
+}
+plot.onpointermove=e=>{if(e.pointerType==='mouse')highlight(nearestPoint(e))};
+plot.onpointerleave=()=>highlight(null);
+plot.onclick=e=>{
+ const point=e.detail?nearestPoint(e):e.target.closest('button');
+ if(!point)return;
+ point.focus({preventScroll:true});
+ selectGeneration(Number(point.dataset.gen))
+};
 function selectGeneration(n,save=true){
  const g=generations.find(x=>x.gen===n)||generations[0];
- all('#plot button').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.gen)===g.gen));
+ points.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.gen)===g.gen));
  const date=new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric',day:'numeric'});
  const count=entries.filter(([,v])=>v.gen===g.gen).length;
  const notes={

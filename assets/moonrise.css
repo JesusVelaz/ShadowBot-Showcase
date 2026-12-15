@@ -221,16 +221,25 @@ body.static #roster button:after{transition:none}
 /* History */
 .legend,.wrap p{color:var(--quiet);max-width:62ch}
 .legend{margin-top:10px}
-#plot{margin:3.4em 0 4em 3em;height:clamp(150px,14vw,260px);display:flex;position:relative}
-.rule{position:absolute;width:100%;border-bottom:1px dashed #fae5f22b;height:0;pointer-events:none;font-size:.78em;line-height:0;text-indent:-3.6em;color:var(--quiet)}
-.rule:first-child{border-bottom:1px solid #e9cebd66}
-#plot button{position:relative;flex:1;isolation:isolate;min-width:0;color:var(--quiet)}
-#plot button i{position:absolute;bottom:0;width:51%;left:24.5%;height:var(--level);background:linear-gradient(#fb394c99,#b4103c54);border-top:4px solid #ff5961;transition:background-color .15s}
-#plot button b{position:absolute;top:calc(100% + 9px);left:50%;translate:-50%;font-weight:500;font-size:.85em}
-#plot button span{position:absolute;bottom:calc(var(--level) + 9px);left:50%;translate:-50%;visibility:hidden;color:var(--gold);font:bold .86em Space}
-#plot button:is([aria-pressed=true],:hover,:focus-visible){color:var(--gold);z-index:2;background:linear-gradient(transparent,#ffdc8914)}
-#plot button:is([aria-pressed=true],:hover,:focus-visible) i{background:linear-gradient(var(--gold),#ed7737bc);border-color:var(--ivory)}
-#plot button[aria-pressed=true] span{visibility:visible;text-shadow:0 2px 3px #110312,0 0 5px #110312}
+#plot{position:relative;height:clamp(215px,17.4vw,336px);margin:3.4em 1em 4.25em 4.1em;isolation:isolate}
+#plot svg{position:absolute;width:100%;height:100%;overflow:visible;pointer-events:none}
+#steps{stroke-width:3px;stroke-linejoin:round}
+#plot .rule,#plot time{position:absolute;color:var(--quiet);font-size:.83em;white-space:nowrap;line-height:1;pointer-events:none}
+#plot .rule{right:100%;width:100%;text-align:right;padding-right:1.3em;translate:0 50%;font-variant-numeric:tabular-nums}
+#plot .rule:after{content:'';position:absolute;top:50%;left:100%;width:100%;border-top:1px dashed #fae5f22b;z-index:-1}
+#plot time{top:calc(100% + 1.4em);translate:-50%}
+#plot time:first-of-type{translate:-15%}
+#plot time:last-of-type{translate:-78%}
+#plot button{position:absolute;width:34px;height:34px;translate:-50% -50%;display:grid;place-items:center;isolation:isolate}
+#plot button:before{content:'';box-sizing:border-box;width:12px;height:12px;border-radius:50%;background:var(--ink);border:3px solid var(--tone);transition:transform .15s}
+#plot button:is(.preview,:focus-visible,[aria-pressed=true]){z-index:2}
+#plot button:is(.preview,:focus-visible,[aria-pressed=true]):before{background:var(--ivory);border-color:var(--gold);transform:scale(1.22)}
+#plot button:last-of-type:before{background:var(--gold);border-color:var(--ink);width:18px;height:18px;box-shadow:0 0 0 1px var(--gold),0 0 20px #ffc05380}
+#plot button span{display:none;position:absolute;bottom:100%;left:50%;translate:-50%;white-space:nowrap;font:700 clamp(13px,1.05vw,20px) Space;background:var(--ink);padding:3px 6px;color:var(--gold);pointer-events:none}
+#plot button:not(:last-of-type) span{translate:-98%;bottom:85%}
+#plot button:last-of-type span{left:auto;right:0;translate:0;display:block;font:400 clamp(24px,2.15vw,40px)/1 Jersey;padding:0}
+#plot button:is([aria-pressed=true],.preview,:focus-visible) span{display:block}
+#plot:has(button:is(.preview,:focus-visible)) button[aria-pressed=true]:not(.preview,:focus-visible,:last-of-type) span{display:none}
 #report,.example,.questions{display:grid;grid-template-columns:1.06fr 1fr;gap:7vw;align-items:center;padding:clamp(30px,3.5vw,74px) 0;border-top:1px solid var(--line)}
 .label{display:block;color:var(--gold);font-size:.78em;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin-bottom:1em}
 #report h2 small{font:500 .4em Space;color:var(--quiet);white-space:nowrap}
@@ -288,7 +297,6 @@ body.static #roster button:after{transition:none}
  .example p{font-size:1em}
  .score{max-width:555px}
  #roster{justify-content:space-between}
- #plot button i{width:63%;left:18.5%}
 }
 @media(max-width:600px){
  .subpage{--g:5vw}
@@ -319,12 +327,14 @@ body.static #roster button:after{transition:none}
  #library .bout em{display:none}
  #pages .still{margin-bottom:4px}
  .results{min-height:50px}
- #plot{margin:3em 6px 3.4em 2.1em;height:135px}
- #plot button b,.rule{font-size:.7em}
- #plot button:nth-of-type(even):not([aria-pressed=true]) b{visibility:hidden}
- #plot button span{font-size:12px}
- #plot button:first-of-type span{translate:-15%}
- #plot button:last-of-type span{translate:-80%}
+ #plot{margin:3.8em 14px 3.65em 3.35em;height:205px}
+ #plot :is(.rule,time){font-size:12px}
+ #plot .rule{padding-right:.9em}
+ #plot button{width:28px;height:28px}
+ #plot button:before{width:9px;height:9px;border-width:2px}
+ #plot button:last-of-type:before{width:14px;height:14px}
+ #plot button:not(:last-of-type) span{font-size:12px;padding:2px 3px;bottom:90%;translate:-95%}
+ #plot time:nth-of-type(even):not(:last-of-type){display:none}
  .legend{font-size:14px;margin-top:1.1em}
  .score>div{gap:14px}.score span,.score p{font-size:13px}
  .score strong{font-size:54px}

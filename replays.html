@@ -23,7 +23,7 @@
 <meta name="twitter:image:alt" content="SH4D0W Replays. Two fighters face off under a golden moon.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Cpath%20fill%3D%22%23ff1f3d%22%20d%3D%22M2%2012h5V7h7V3h17v4h5v5h3v16h-5v6h-8v4H12v-5H7v-6H3z%22%2F%3E%3Cpath%20fill%3D%22%23fff6cf%22%20d%3D%22M6%2013h5V8h6V6h12v4h5v5h2v10h-5v6h-7v4h-9v-5h-5v-4H6z%22%2F%3E%3Cpath%20fill%3D%22%2312090b%22%20d%3D%22m4%2011%2017%208%2015-8-3%2012-11%206L8%2023z%22%2F%3E%3Cpath%20fill%3D%22%23ff1f3d%22%20d%3D%22m0%2015%2017%205%202%204-8-3zm40%200-16%205-1%204%207-3z%22%2F%3E%3C%2Fsvg%3E">
 <title>Replays · ShadowBot</title>
-<link rel="stylesheet" href="assets/moonrise.css?v=769f573425ae">
+<link rel="stylesheet" href="assets/moonrise.css?v=f9e25eb514c2">
 </head>
 <body data-pages>
 <main id="journey">
@@ -91,9 +91,22 @@
    <button id="more" class="outline">Show more fights ↓</button>
   </section>
   <section id="view-progress" aria-label="Bot progress" hidden>
-   <h2>Score against each rival</h2>
-   <p class="legend">Each generation faced a different rival. A score of 50% is even.</p>
-   <div id="plot" role="group" aria-label="Choose a generation to inspect"></div>
+   <h2>Generation history</h2>
+   <p class="legend" id="plotHint">Select a point to see that generation’s results and replays.</p>
+   <div id="plot" role="group" aria-label="ShadowBot generations by date" aria-describedby="plotHint">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+     <defs>
+      <linearGradient id="rise" x2="1" y2="0">
+       <stop stop-color="#ff445b"/><stop offset=".65" stop-color="#ff9560"/><stop offset="1" stop-color="#ffdc89"/>
+      </linearGradient>
+      <linearGradient id="glow" x2="0" y2="1">
+       <stop stop-color="#ffb04d" stop-opacity=".34"/><stop offset=".62" stop-color="#f82c45" stop-opacity=".16"/><stop offset="1" stop-color="#f82c45" stop-opacity=".025"/>
+      </linearGradient>
+     </defs>
+     <path id="area" fill="url(#glow)"/>
+     <path id="steps" fill="none" stroke="url(#rise)" vector-effect="non-scaling-stroke"/>
+    </svg>
+   </div>
    <div id="report" aria-live="polite"></div>
   </section>
   <section id="view-how-it-works" aria-label="How ShadowBot learns" hidden>
@@ -186,5 +199,5 @@
 </dialog>
 
 
-<script src="assets/showcase.js?v=5f8b5b08d645"></script>
+<script src="assets/showcase.js?v=75a541a20a55"></script>
 </body></html>
