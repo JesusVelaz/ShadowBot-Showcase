@@ -1,5 +1,5 @@
 const $=q=>document.querySelector(q),stage=$('.stage'),sky=$('#sky'),hero=$('#intro'),cast=$('#cast'),tabs=$('#tabs'),actor=$('#fighter'),pen=actor.getContext('2d');
-const site='https://jesusvelaz.github.io/yomilearn-showcase/';
+const site='https://jesusvelaz.github.io/ShadowBot-Showcase/';
 const fighters=[
  ['Ninja',89,'Watch ShadowBot dash into range and turn one clean hit into a combo.'],
  ['Cowboy',22,'Watch Cowboy teleport behind a rival just as they commit to a strike.'],
@@ -841,7 +841,7 @@ function changePage(route,push=true,restore=null){
   if(next==='progress')selectGeneration(params.has('gen')?Number(params.get('gen')):gens[0],false);
   $(next==='replays'?'#pair':'#headline h1').focus({preventScroll:true})
  }
- document.title=(home?'Moonrise':names[next])+' · ShadowBot';
+ document.title=home?'ShadowBot':names[next]+' · ShadowBot';
  scrollTo({top:restore?.y||0,behavior:'instant'});
  playback();displayMotion();syncArt()
 }
