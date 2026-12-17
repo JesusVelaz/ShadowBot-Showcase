@@ -148,7 +148,7 @@
     <h2>Common questions</h2>
     <div>
      <details open><summary>Can ShadowBot see my next move?</summary><p>No. Both players commit in secret. ShadowBot simulates possible moves against a range of replies, then uses its network to estimate the chance of winning from each position. Mixing its choices makes it harder to predict.</p></details>
-     <details><summary>Does it learn during a match?</summary><p>Training happens between batches of practice games. During a fight, the bot uses what it already learned to judge the current position. Its network stays the same throughout the match.</p></details>
+     <details><summary>Does it learn during a match?</summary><p>Training happens between batches of practice games. During a fight, the bot uses what it already learned to evaluate the current position. Its network stays the same throughout the match.</p></details>
      <details><summary>Why does the score differ from the win rate?</summary><p>Recent tests estimate how much random move selection helped either player. Gen 20 won 288 of 500 games, or 57.6%. Its adjusted score was 54.1%. The estimated range shows how much uncertainty remains.</p><a class="goldLink" href="#progress">Explore the scores →</a></details>
      <details><summary>Where do the replays come from?</summary><p>Most practice and test games run in a simulator. Selected fights are played back in Your Only Move Is HUSTLE and checked against the recorded moves before filming. The archive shows highlights, so counting those wins won’t tell you the bot’s win rate.</p><a class="goldLink" href="#replays">Browse replays →</a></details>
      <details><summary>What is YomiBench?</summary><p>YomiBench is the bot framework built by Stixels. ShadowBot’s current training line uses its engine and search, starting from Stixels’ public generation 23 network.</p><a class="goldLink" target="_blank" rel="noopener" href="https://stixels.github.io/yomibench/">Visit YomiBench ↗</a></details>
@@ -199,5 +199,5 @@
 </dialog>
 
 
-<script src="assets/showcase.js?v=99d5244590ca"></script>
+<script src="assets/showcase.js?v=3855bef5952f"></script>
 </body></html>
